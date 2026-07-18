@@ -1,0 +1,67 @@
+{
+  "manifest_version": 3,
+  "name": "ChatGPT Split PDF Reader - Complete Visual & Formula v6.3",
+  "version": "6.3.0",
+  "description": "ChatGPT split PDF reader with semantic text parsing, complete multi-panel figure grouping, per-equation formula selection, complete-table detection, high-resolution visual cropping, and user-defined image/table questions without API calls.",
+  "minimum_chrome_version": "114",
+  "permissions": [
+    "storage",
+    "activeTab",
+    "tabs",
+    "clipboardWrite"
+  ],
+  "host_permissions": [
+    "https://chatgpt.com/*",
+    "https://chat.openai.com/*"
+  ],
+  "action": {
+    "default_title": "ChatGPT Split PDF Reader",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://chatgpt.com/*",
+        "https://chat.openai.com/*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "css": [
+        "content.css"
+      ],
+      "run_at": "document_start"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "reader.html",
+        "reader.css",
+        "reader.js",
+        "lib/pdf.mjs",
+        "lib/pdf.worker.mjs",
+        "lib/pdf_viewer.css",
+        "semantic-worker.js",
+        "visual-worker.js"
+      ],
+      "matches": [
+        "https://chatgpt.com/*",
+        "https://chat.openai.com/*"
+      ]
+    }
+  ],
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAsCERJEX0TfeCaVszNU53Vxuwyf0W8YxpqrL57ahQf1C9Ey2eXvkL5ADb0zZMAXO4FOuv3S4ctDE2otj9wq9RvKddSfRo0qvMmhKF7DQBdLoibtJg7l+zN9RJ7aD4QqlWDYDZHiyOTOhQ58Oie23LEkZ1r6YMuc9s2fO9Foqbp5uonMucFvOHATLrwT+Uy89dlCBIODCOv1IKm80U+lACXUPZmVR22UV5AIB4SKrmZ5289StoJzbAOViEqPTiA0PUX0o2jlPGv1hvyMoxcLq5HXbwrvQhcbp5EFZH3LoplKUFhuq9qc6YfYbaFSwJuNkNU20O0x/HrEIZC4sGIfJ9nQIDAQAB"
+}

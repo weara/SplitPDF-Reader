@@ -1,0 +1,35 @@
+* { box-sizing: border-box; }
+body {
+  width: 320px;
+  margin: 0;
+  background: #f7f7f5;
+  color: #202123;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+main { padding: 20px; }
+.logo {
+  width: 46px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: #e85d4a;
+  color: #fff;
+  font-weight: 800;
+}
+h1 { margin: 12px 0 7px; font-size: 18px; }
+p, li { font-size: 12px; line-height: 1.55; color: #5d5e62; }
+button {
+  width: 100%;
+  margin-top: 9px;
+  border: 1px solid #10a37f;
+  border-radius: 9px;
+  padding: 10px 12px;
+  background: #10a37f;
+  color: #fff;
+  font-weight: 700;
+  cursor: pointer;
+}
+button.secondary { background: #fff; color: #202123; border-color: rgba(0,0,0,.14); }
+#hint { min-height: 18px; margin-top: 9px; color: #9f2d20; font-size: 11px; line-height: 1.4; }
+ol { margin: 9px 0 0; padding-left: 20px; }

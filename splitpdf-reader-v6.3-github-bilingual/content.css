@@ -1,0 +1,250 @@
+:root {
+  --cpdf-panel-width: 42vw;
+  --cpdf-chat-width: 58vw;
+  --cpdf-chat-zoom: 1;
+}
+
+#cpdf-extension-root,
+#cpdf-extension-root * {
+  box-sizing: border-box;
+}
+
+/*
+ * v5.2 safe layout base:
+ * - never reparents the ChatGPT React root;
+ * - never scales it with transform;
+ * - never observes the whole ChatGPT DOM;
+ * - only constrains the existing app root in place while split mode is open.
+ */
+html.cpdf-split-open .cpdf-app-root {
+  --thread-content-max-width: min(54rem, calc(100% - 32px));
+  --composer-max-width: min(54rem, calc(100% - 32px));
+  max-width: none !important;
+  margin: 0 !important;
+  background: var(--main-surface-primary, #fff);
+}
+
+#cpdf-panel {
+  position: fixed;
+  inset: 0 auto 0 0;
+  width: var(--cpdf-panel-width);
+  min-width: 320px;
+  z-index: 2147483645;
+  display: none;
+  overflow: visible;
+  background: #e9e9e7;
+  border-right: 1px solid rgba(0, 0, 0, 0.14);
+  box-shadow: 6px 0 24px rgba(0, 0, 0, 0.12);
+}
+
+html.cpdf-split-open #cpdf-panel {
+  display: block;
+}
+
+#cpdf-frame {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: #e9e9e7;
+}
+
+#cpdf-resizer {
+  position: absolute;
+  top: 0;
+  right: -7px;
+  width: 14px;
+  height: 100%;
+  z-index: 12;
+  cursor: col-resize;
+  touch-action: none;
+}
+
+#cpdf-resizer::before {
+  content: "";
+  position: absolute;
+  inset: 0 6px;
+  background: rgba(0, 0, 0, 0.12);
+  transition: background 120ms ease, width 120ms ease;
+}
+
+#cpdf-resizer:hover::before,
+body.cpdf-resizing #cpdf-resizer::before {
+  inset-inline: 5px;
+  background: #10a37f;
+}
+
+#cpdf-resizer-grip {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 24px;
+  height: 54px;
+  display: grid;
+  place-items: center;
+  transform: translate(-50%, -50%);
+  border: 1px solid rgba(0, 0, 0, 0.16);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.96);
+  color: #6b6c70;
+  box-shadow: 0 5px 16px rgba(0, 0, 0, 0.16);
+  font: 700 22px/1 system-ui, sans-serif;
+  pointer-events: none;
+}
+
+#cpdf-toggle {
+  position: fixed;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2147483647;
+  border: 1px solid rgba(0, 0, 0, 0.16);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.96);
+  color: #202123;
+  padding: 8px 13px;
+  font: 600 13px/1 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  box-shadow: 0 5px 18px rgba(0, 0, 0, 0.13);
+  cursor: pointer;
+  backdrop-filter: blur(12px);
+}
+
+#cpdf-toggle:hover { background: #fff; }
+
+html.cpdf-split-open #cpdf-toggle {
+  left: calc(var(--cpdf-panel-width) + (100vw - var(--cpdf-panel-width)) / 2);
+}
+
+#cpdf-file-badge {
+  position: fixed;
+  left: 14px;
+  bottom: 14px;
+  z-index: 2147483647;
+  display: none;
+  max-width: min(420px, calc(var(--cpdf-panel-width) - 28px));
+  padding: 8px 11px;
+  border-radius: 10px;
+  background: rgba(22, 22, 22, 0.88);
+  color: #fff;
+  font: 500 12px/1.35 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+html.cpdf-split-open #cpdf-file-badge[data-visible="true"] { display: block; }
+
+#cpdf-toast {
+  position: fixed;
+  right: 20px;
+  bottom: 24px;
+  z-index: 2147483647;
+  max-width: 380px;
+  padding: 11px 14px;
+  border-radius: 10px;
+  background: rgba(22, 22, 22, 0.93);
+  color: #fff;
+  font: 500 13px/1.45 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.22);
+  opacity: 0;
+  transform: translateY(8px);
+  pointer-events: none;
+  transition: opacity 150ms ease, transform 150ms ease;
+}
+
+#cpdf-toast[data-show="true"] {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+body.cpdf-resizing {
+  cursor: col-resize !important;
+  user-select: none !important;
+}
+
+body.cpdf-resizing iframe,
+body.cpdf-resizing .cpdf-app-root {
+  pointer-events: none !important;
+}
+
+/* Hide only well-identified history sidebars when the right pane is narrow. */
+html.cpdf-split-open.cpdf-compact-right .cpdf-app-root [data-testid="left-sidebar"],
+html.cpdf-split-open.cpdf-compact-right .cpdf-app-root nav[aria-label="Chat history"],
+html.cpdf-split-open.cpdf-compact-right .cpdf-app-root aside[data-testid*="sidebar"],
+html.cpdf-split-open.cpdf-compact-right .cpdf-app-root #stage-slideover-sidebar {
+  display: none !important;
+}
+
+/* Keep primary content responsive to the constrained right pane. */
+html.cpdf-split-open .cpdf-app-root main,
+html.cpdf-split-open .cpdf-app-root [role="main"] {
+  max-width: 100%;
+}
+
+@media (max-width: 900px) {
+  #cpdf-toggle {
+    top: 6px;
+    padding: 7px 10px;
+  }
+  #cpdf-resizer-grip { height: 46px; }
+}
+
+/* v5.2: normalize ChatGPT containers that still size themselves against 100vw.
+ * These classes are attached only to the narrow ancestor chain of the chat
+ * thread and composer; the extension does not scan or rewrite message nodes.
+ */
+html.cpdf-split-open .cpdf-app-root {
+  --sidebar-width: 0px !important;
+  --sidebar-rail-width: 0px !important;
+  --sidebar-width-with-margin: 0px !important;
+  --stage-slideover-sidebar-width: 0px !important;
+  --thread-content-max-width: min(48rem, calc(var(--cpdf-chat-width) - 48px)) !important;
+  --composer-max-width: min(48rem, calc(var(--cpdf-chat-width) - 48px)) !important;
+}
+
+html.cpdf-split-open .cpdf-app-root .w-screen,
+html.cpdf-split-open .cpdf-app-root [class~="w-screen"],
+html.cpdf-split-open .cpdf-app-root .cpdf-width-boundary {
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+  box-sizing: border-box !important;
+}
+
+html.cpdf-split-open .cpdf-app-root .cpdf-positioned-boundary {
+  left: 0 !important;
+  right: 0 !important;
+  width: auto !important;
+  max-width: none !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+  box-sizing: border-box !important;
+}
+
+/* position:fixed is viewport-relative even when the app root is constrained. */
+html.cpdf-split-open .cpdf-app-root .cpdf-fixed-boundary {
+  left: var(--cpdf-panel-width) !important;
+  right: 0 !important;
+  width: auto !important;
+  max-width: none !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+  box-sizing: border-box !important;
+}
+
+/* Keep the native thread and composer centered inside the visible right pane. */
+html.cpdf-split-open .cpdf-app-root main,
+html.cpdf-split-open .cpdf-app-root [role="main"] {
+  width: 100% !important;
+  min-width: 0 !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+}
+
+html.cpdf-split-open .cpdf-app-root [data-testid^="conversation-turn"],
+html.cpdf-split-open .cpdf-app-root article {
+  max-width: 100% !important;
+}

@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ChatGPT Split PDF Reader</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <main>
+    <div class="logo">PDF</div>
+    <h1>ChatGPT PDF 双栏</h1>
+    <p>v6.3 修复多子图只截取局部、公式组被误判为表格的问题；现在按完整图组裁剪，并可逐条选择公式。</p>
+    <button id="toggleCurrent" type="button">在当前页面切换双栏</button>
+    <button id="openChatGpt" class="secondary" type="button">打开 ChatGPT</button>
+    <div id="hint" role="status"></div>
+    <ol>
+      <li>打开 ChatGPT 对话并上传 PDF。</li>
+      <li>默认采用“问答优先”布局，也可切换论文或均衡布局。</li>
+      <li>点击“联动”切换到“独立”，分别调整 PDF 与网页缩放。</li>
+      <li>悬停表格或图片后可输入自定义问题，再附图到当前 ChatGPT 对话。</li>
+    </ol>
+  </main>
+  <script src="popup.js"></script>
+</body>
+</html>

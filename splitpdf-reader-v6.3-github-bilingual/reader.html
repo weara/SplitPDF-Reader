@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PDF 双栏阅读器</title>
+  <link rel="stylesheet" href="lib/pdf_viewer.css">
+  <link rel="stylesheet" href="reader.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="document-meta">
+      <strong id="fileName">等待 PDF</strong>
+      <span id="status">上传 PDF 后会自动同步</span>
+    </div>
+
+    <div class="toolbar" aria-label="PDF 与网页工具栏">
+      <label class="button ghost file-button" for="localFile" title="仅在左侧打开，不会上传到 ChatGPT">打开</label>
+      <input id="localFile" type="file" accept="application/pdf,.pdf" hidden>
+
+      <button id="zoomMode" class="button mode-button" type="button" data-mode="linked">联动</button>
+
+      <div class="zoom-group" aria-label="PDF 缩放">
+        <button id="pdfZoomOut" class="icon-button" type="button" title="缩小 PDF；联动模式下同时缩小网页">−</button>
+        <button id="pdfZoomReset" class="zoom-label" type="button" title="PDF 恢复 100% 适宽倍率">PDF 100%</button>
+        <button id="pdfZoomIn" class="icon-button" type="button" title="放大 PDF；联动模式下同时放大网页">＋</button>
+      </div>
+
+      <div class="zoom-group chat-zoom-group" aria-label="ChatGPT 网页缩放">
+        <button id="chatZoomOut" class="icon-button" type="button" title="缩小右侧 ChatGPT；联动模式下同时缩小 PDF">−</button>
+        <button id="chatZoomReset" class="zoom-label" type="button" title="右侧 ChatGPT 恢复 100%">网页 100%</button>
+        <button id="chatZoomIn" class="icon-button" type="button" title="放大右侧 ChatGPT；联动模式下同时放大 PDF">＋</button>
+      </div>
+
+      <div class="layout-group" aria-label="双栏布局">
+        <button class="layout-button" type="button" data-layout="paper" title="论文优先：扩大左侧 PDF">论文</button>
+        <button class="layout-button" type="button" data-layout="balanced" title="均衡：左右各约一半">均衡</button>
+        <button class="layout-button" type="button" data-layout="qa" title="问答优先：扩大右侧 ChatGPT">问答</button>
+      </div>
+      <button id="hoverMode" class="button hover-mode" type="button" data-enabled="true" title="鼠标停留在 PDF 文本或图片上时，自动识别内容并显示操作菜单">智能点读</button>
+      <span id="semanticStatus" class="semantic-status" data-state="idle">等待 PDF</span>
+      <button id="fitWidth" class="button ghost" type="button" title="PDF 恢复自动适应左栏宽度">适宽</button>
+
+      <div class="page-control">
+        <input id="pageInput" type="number" min="1" value="1" aria-label="页码">
+        <span>/ <span id="pageTotal">0</span></span>
+      </div>
+
+      <button id="askPage" class="button primary" type="button">问本页</button>
+      <button id="citeMode" class="button ghost optional-action" type="button" title="让 ChatGPT 尽量标注页码">页码引用</button>
+      <button id="closePanel" class="icon-button close-button" type="button" title="关闭左侧 PDF">×</button>
+    </div>
+  </header>
+
+  <main id="scrollContainer" class="scroll-container">
+    <section id="emptyState" class="empty-state">
+      <div class="empty-card">
+        <div class="pdf-mark">PDF</div>
+        <h1>上传 PDF 后自动双栏</h1>
+        <p>默认采用“问答优先”布局。右侧 ChatGPT 使用独立视口，不会再被推到屏幕之外。</p>
+        <p class="muted">可切换论文、均衡、问答三种布局；“联动”与“独立”模式分别控制同步和异步缩放。</p>
+      </div>
+    </section>
+    <section id="pages" class="pages" aria-live="polite"></section>
+  </main>
+
+  <div id="selectionBar" class="selection-bar" hidden>
+    <div class="selection-info">
+      <strong id="selectionPage">第 1 页</strong>
+      <span id="selectionPreview"></span>
+    </div>
+    <div class="selection-actions">
+      <button type="button" data-action="explain">解释</button>
+      <button type="button" data-action="translate">翻译</button>
+      <button type="button" data-action="summarize">总结</button>
+      <button type="button" data-action="ask" class="primary">提问</button>
+      <button id="clearSelection" type="button" class="dismiss" title="关闭">×</button>
+    </div>
+  </div>
+
+  <div id="hoverToolbar" class="hover-toolbar" role="toolbar" aria-label="悬停文本操作" hidden>
+    <span id="hoverTypeLabel" class="hover-type-label">文本</span>
+    <span class="hover-toolbar-divider" aria-hidden="true"></span>
+    <button type="button" data-hover-action="explain">解释</button>
+    <button type="button" data-hover-action="translate">翻译</button>
+    <button type="button" data-hover-action="summarize">总结</button>
+    <button type="button" data-hover-action="copy">复制</button>
+    <button type="button" data-hover-action="ask" class="primary">提问</button>
+  </div>
+
+
+  <div id="imageToolbar" class="hover-toolbar image-toolbar" role="toolbar" aria-label="图片操作" hidden>
+    <span id="imageTypeLabel" class="hover-type-label">图片</span>
+    <span class="hover-toolbar-divider" aria-hidden="true"></span>
+    <button type="button" data-image-action="ask-image" class="primary">提问图片</button>
+    <button type="button" data-image-action="ask-image-context">联合提问</button>
+    <button type="button" data-image-action="extract-image-text">提取文字</button>
+    <button type="button" data-image-action="preview-image">查看</button>
+    <button type="button" data-image-action="copy-image">复制</button>
+  </div>
+
+  <dialog id="imagePreviewDialog" class="image-preview-dialog">
+    <div class="image-preview-head">
+      <strong id="imagePreviewTitle">PDF 图片</strong>
+      <button id="closeImagePreview" type="button" class="icon-button" aria-label="关闭预览">×</button>
+    </div>
+    <div class="image-preview-body">
+      <img id="imagePreview" alt="从 PDF 裁剪的图片预览">
+    </div>
+    <div class="image-preview-actions">
+      <button type="button" data-preview-action="ask-image" class="button primary">提问图片</button>
+      <button type="button" data-preview-action="ask-image-context" class="button ghost">联合提问</button>
+      <button type="button" data-preview-action="copy-image" class="button ghost">复制图片</button>
+    </div>
+  </dialog>
+
+  <dialog id="imageQuestionDialog" class="image-question-dialog">
+    <form id="imageQuestionForm" method="dialog">
+      <div class="image-question-head">
+        <div>
+          <strong id="imageQuestionTitle">提问图片</strong>
+          <div id="imageQuestionHint" class="image-question-hint">输入你希望 ChatGPT 重点回答的问题</div>
+        </div>
+        <button id="closeImageQuestion" type="button" class="icon-button" aria-label="关闭">×</button>
+      </div>
+      <div class="image-question-body">
+        <label for="imageQuestionInput">你的关注点或具体问题</label>
+        <textarea id="imageQuestionInput" rows="5" maxlength="2400" placeholder="例如：请重点比较各方法在复杂检索设置下的 ASR，并说明 RIPRAG 的优势是否稳定。"></textarea>
+        <div class="image-question-presets" aria-label="快捷问题">
+          <button type="button" data-question-preset="请先说明整体含义，再指出最重要的结论和依据。">整体结论</button>
+          <button type="button" data-question-preset="请重点比较各行、各列或不同方法之间的差异，并指出最大变化。">比较差异</button>
+          <button type="button" data-question-preset="请解释图中关键模块、指标或变量之间的关系。">解释结构</button>
+        </div>
+        <p class="image-question-note">可留空以使用默认分析提示。扩展只会附图并填写问题，不会自动发送。</p>
+      </div>
+      <div class="image-question-actions">
+        <button id="cancelImageQuestion" type="button" class="button ghost">取消</button>
+        <button id="submitImageQuestion" type="submit" class="button primary">附图并填写问题</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="errorToast" class="error-toast" role="alert" hidden></div>
+  <script type="module" src="reader.js"></script>
+</body>
+</html>
